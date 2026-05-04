@@ -14,7 +14,23 @@ const EXCLUDE_KEYWORDS = [
   "ユースホステル",
   "民宿",
   "民泊",
+  // 法人格（会社・事務所）
+  "株式会社",
+  "有限会社",
+  "合同会社",
+  "㈱",
+  "㈲",
 ];
+
+const LODGING_TYPES = new Set([
+  "hotel",
+  "lodging",
+  "motel",
+  "extended_stay_hotel",
+  "resort_hotel",
+  "boutique_hotel",
+  "budget_japanese_inn",
+]);
 
 interface PlaceResult {
   id: string;
@@ -30,6 +46,10 @@ interface PlaceResult {
 
 function isExcluded(name: string): boolean {
   return EXCLUDE_KEYWORDS.some((kw) => name.includes(kw));
+}
+
+function isLodging(types: string[] | undefined): boolean {
+  return (types ?? []).some((t) => LODGING_TYPES.has(t));
 }
 
 async function fetchNearbyHotels(
@@ -56,7 +76,7 @@ async function fetchNearbyHotels(
       ].join(","),
     },
     body: JSON.stringify({
-      includedTypes: ["hotel"],
+      includedPrimaryTypes: ["hotel", "motel", "extended_stay_hotel", "resort_hotel"],
       maxResultCount: MAX_FETCH_COUNT,
       locationRestriction: {
         circle: {
@@ -105,7 +125,7 @@ export async function GET(request: NextRequest) {
     usedRadius = radius;
     const places = await fetchNearbyHotels(lat, lng, radius, apiKey);
     const filtered = places.filter(
-      (p) => !isExcluded(p.displayName?.text ?? ""),
+      (p) => isLodging(p.types) && !isExcluded(p.displayName?.text ?? ""),
     );
     if (filtered.length >= TARGET_COUNT) {
       allResults = filtered;

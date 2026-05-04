@@ -21,6 +21,7 @@ export default function HomeContent() {
   const [searchRadius, setSearchRadius] = useState<number | null>(null);
   const [activeHotelId, setActiveHotelId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"map" | "list">("list");
+  const [scrollToHotelId, setScrollToHotelId] = useState<string | null>(null);
 
   const searchHotels = useCallback(async (v: Venue) => {
     setIsLoading(true);
@@ -96,6 +97,12 @@ export default function HomeContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const handleHotelClick = useCallback((placeId: string) => {
+    setActiveHotelId(placeId);
+    setActiveTab("list");
+    setScrollToHotelId(placeId);
+  }, []);
+
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "";
 
   return (
@@ -148,6 +155,7 @@ export default function HomeContent() {
               hotels={hotels}
               activeHotelId={activeHotelId}
               onHotelHover={setActiveHotelId}
+              onHotelClick={handleHotelClick}
             />
           </div>
 
@@ -182,6 +190,8 @@ export default function HomeContent() {
                 searchRadius={searchRadius}
                 activeHotelId={activeHotelId}
                 onHotelHover={setActiveHotelId}
+                scrollToHotelId={scrollToHotelId}
+                onScrollDone={() => setScrollToHotelId(null)}
               />
             </div>
           </div>

@@ -23,6 +23,7 @@ export default function HotelCard({
 
   return (
     <div
+      id={`hotel-${hotel.placeId}`}
       className={`rounded-lg border p-4 transition-colors ${
         isActive
           ? "border-blue-500 bg-blue-50"

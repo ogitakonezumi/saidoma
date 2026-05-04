@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import type { Hotel } from "@/types";
 import HotelCard from "./HotelCard";
 
@@ -10,6 +11,8 @@ interface HotelListProps {
   searchRadius: number | null;
   activeHotelId: string | null;
   onHotelHover: (placeId: string | null) => void;
+  scrollToHotelId: string | null;
+  onScrollDone: () => void;
 }
 
 export default function HotelList({
@@ -19,7 +22,19 @@ export default function HotelList({
   searchRadius,
   activeHotelId,
   onHotelHover,
+  scrollToHotelId,
+  onScrollDone,
 }: HotelListProps) {
+  useEffect(() => {
+    if (!scrollToHotelId) return;
+    document
+      .getElementById(`hotel-${scrollToHotelId}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    onScrollDone();
+  // onScrollDone は意図的に deps から除外（安定参照を期待）
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scrollToHotelId]);
+
   if (isLoading) {
     return (
       <div className="flex flex-col gap-3">

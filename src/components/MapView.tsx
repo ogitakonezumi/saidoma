@@ -15,9 +15,10 @@ interface MapViewProps {
   hotels: Hotel[];
   activeHotelId: string | null;
   onHotelHover: (placeId: string | null) => void;
+  onHotelClick: (placeId: string) => void;
 }
 
-function MapContent({ venue, hotels, activeHotelId, onHotelHover }: MapViewProps) {
+function MapContent({ venue, hotels, activeHotelId, onHotelHover, onHotelClick }: MapViewProps) {
   const map = useMap();
   const coreLib = useMapsLibrary("core");
   const boundsRef = useRef<google.maps.LatLngBounds | null>(null);
@@ -55,6 +56,7 @@ function MapContent({ venue, hotels, activeHotelId, onHotelHover }: MapViewProps
           title={hotel.name}
           onMouseEnter={() => onHotelHover(hotel.placeId)}
           onMouseLeave={() => onHotelHover(null)}
+          onClick={() => onHotelClick(hotel.placeId)}
         >
           <Pin
             background={activeHotelId === hotel.placeId ? "#1d4ed8" : "#2563eb"}
